@@ -1,0 +1,34 @@
+# Deploys every push to main to CMO Studio Hosting. Added by CMO Studio; safe to edit the build steps.
+# No secret: GitHub's identity token (id-token: write) tells CMO Studio which repository this is.
+name: CMO Studio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: cmo-studio
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package
+        working-directory: .
+        run: zip -qr "$GITHUB_WORKSPACE/app.zip" . -x '.git/*' '.venv/*' 'venv/*' '*__pycache__*'
+      - name: Deploy to CMO Studio
+        run: |
+          TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://studio.cmopartners.co" | jq -r .value)
+          NOTE=$(git log -1 --pretty=%s | head -c 400 | base64 -w0)
+          curl --fail-with-body -sS -X POST "https://studio.cmopartners.co/api/hosting/github/deploy" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/zip" \
+            -H "X-Studio-Note-B64: $NOTE" --data-binary @app.zip
+      - name: Tell CMO Studio the build failed
+        if: failure()
+        run: |
+          TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://studio.cmopartners.co" | jq -r .value)
+          jq -n --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --arg note "$(git log -1 --pretty=%s | head -c 300)" '{run: $run, note: $note}' \
+            | curl -sS -X POST "https://studio.cmopartners.co/api/hosting/github/build-failed" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data-binary @-
