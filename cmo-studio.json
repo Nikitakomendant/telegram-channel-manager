@@ -1,0 +1,107 @@
+{
+  "name": "Telegram channel manager",
+  "description": "An AI content manager that runs your Telegram channel on autopilot: picks fresh news from RSS feeds, writes posts with a photo in your language and tone, and publishes them on your schedule.",
+  "runtime": "python",
+  "startup": "gunicorn --bind 0.0.0.0:8000 --workers 1 --threads 4 app:app",
+  "database": true,
+  "mail": false,
+  "category": "Telegram bots",
+  "author": "YOUR_REFERRAL_CODE",
+  "asks": [
+    "Add a daily digest post every evening with the top 3 stories of the day",
+    "Add a button under each post that links to the source article",
+    "Let me approve each post in a private chat before it is published"
+  ],
+  "env": [
+    {
+      "name": "TELEGRAM_BOT_TOKEN",
+      "description": "Bot token from @BotFather. Add the bot as an admin of your channel",
+      "secret": true
+    },
+    {
+      "name": "CHANNEL_ID",
+      "description": "Your channel, e.g. @mychannel or -1001234567890",
+      "secret": false
+    },
+    {
+      "name": "AI_API_KEY",
+      "description": "API key for any OpenAI-compatible provider. Free Groq key works: console.groq.com",
+      "secret": true
+    },
+    {
+      "name": "TOPICS",
+      "description": "Optional. What your channel is about, e.g. crypto, AI startups, fitness",
+      "secret": false
+    },
+    {
+      "name": "RSS_FEEDS",
+      "description": "Optional. Comma-separated RSS feed URLs. Defaults to a few tech news feeds",
+      "secret": false
+    },
+    {
+      "name": "POST_TIMES",
+      "description": "Optional. Posting times, comma-separated, e.g. 09:00,14:00,19:00",
+      "secret": false
+    },
+    {
+      "name": "TIMEZONE",
+      "description": "Optional. IANA timezone for POST_TIMES, e.g. Europe/Kyiv. Default UTC",
+      "secret": false
+    },
+    {
+      "name": "LANGUAGE",
+      "description": "Optional. Language of the posts, e.g. English, Ukrainian, Spanish",
+      "secret": false
+    },
+    {
+      "name": "TONE",
+      "description": "Optional. Writing style, e.g. witty and short, serious analyst",
+      "secret": false
+    },
+    {
+      "name": "ADMIN_ID",
+      "description": "Optional. Your Telegram user id. Lets you use /post_now and /status in the bot chat",
+      "secret": false
+    },
+    {
+      "name": "AI_BASE_URL",
+      "description": "Optional. OpenAI-compatible API base URL. Default is Groq",
+      "secret": false
+    },
+    {
+      "name": "AI_MODEL",
+      "description": "Optional. Model, or several separated by commas as fallbacks. Default: openai/gpt-oss-120b,openai/gpt-oss-20b",
+      "secret": false
+    },
+    {
+      "name": "MAX_NEWS_AGE_HOURS",
+      "description": "Optional. Skip articles older than this. Default 24",
+      "secret": false
+    },
+    {
+      "name": "CHANNEL_NAME",
+      "description": "Optional. Link text added at the end of every post. Default is the channel handle",
+      "secret": false
+    },
+    {
+      "name": "CHANNEL_LINK",
+      "description": "Optional. Channel URL for that link. Default is built from CHANNEL_ID",
+      "secret": false
+    },
+    {
+      "name": "EXTRA_RULES",
+      "description": "Optional. Extra instructions for the AI, e.g. never mention politics",
+      "secret": false
+    },
+    {
+      "name": "WEBHOOK_SECRET",
+      "description": "Optional. Random string for the webhook URL. Derived from the token if empty",
+      "secret": true
+    },
+    {
+      "name": "PUBLIC_URL",
+      "description": "Optional. Public URL of the app. Defaults to https://$WEBSITE_HOSTNAME",
+      "secret": false
+    }
+  ]
+}

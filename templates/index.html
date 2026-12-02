@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ site_name }}</h1>
+<p class="muted">Webhook bot + scheduler. Open <a href="/setup">/setup</a> to re-register the webhook.</p>
+<ul class="checks">
+  {% for ok, label, hint in checks %}
+  <li class="{{ 'ok' if ok else 'bad' }}"><b>{{ '✓' if ok else '✗' }}</b> {{ label }}{% if not ok %} <span class="muted">— {{ hint }}</span>{% endif %}</li>
+  {% endfor %}
+</ul>
+<p><b>Schedule:</b> {{ times }} ({{ tz }})<br><b>Posts published:</b> {{ posted }}<br><b>Feeds:</b> {{ feeds }}</p>
+{% if webhook %}<p class="muted">Webhook: {{ webhook.detail }}</p>{% endif %}
+{% endblock %}

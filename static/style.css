@@ -1,0 +1,5 @@
+body{font-family:system-ui,sans-serif;background:#0f1115;color:#e8eaed;margin:0}
+main{max-width:640px;margin:48px auto;padding:0 20px}
+a{color:#6ea8fe}.muted{color:#8a8f98;font-size:.9em}
+.checks{list-style:none;padding:0}.checks li{padding:8px 12px;margin:6px 0;border-radius:8px;background:#181b22}
+.ok b{color:#3ddc84}.bad b{color:#ff6b6b}
